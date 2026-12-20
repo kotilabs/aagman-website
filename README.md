@@ -80,16 +80,16 @@ www.aagman.ai serves the app's public pages from the app server. `vercel.json` r
 
 `middleware.ts` (Vercel Routing Middleware, `@vercel/functions`) runs on the same paths except `/_next/*`: the app ignores these headers on its static assets, so no function call is spent per script or stylesheet. It sets two request headers for the app and drops any copy the visitor sent:
 
-- `x-aagman-edge-secret`: the value of the `PUBLIC_EDGE_SECRET` env var. It must equal the app's `aagman-app:publicEdgeSecret` (32+ characters of `A-Z a-z 0-9 _ -`, e.g. `openssl rand -hex 32`). If the env var is unset or malformed, requests are forwarded without the header.
+- `x-aagman-edge-secret`: the value of the `EDGE_ZONE_SECRET` env var. It must equal the app's `aagman-app:publicEdgeSecret` (32+ characters of `A-Z a-z 0-9 _ -`, e.g. `openssl rand -hex 32`). If the env var is unset or malformed, requests are forwarded without the header.
 - `x-aagman-visitor-ip`: the visitor's address as Vercel saw it.
 
-**Env var:** in the Vercel project, add `PUBLIC_EDGE_SECRET` for **Production only** (not Preview or Development). Never log it or commit it.
+**Env var:** in the Vercel project, add `EDGE_ZONE_SECRET` for **Production only** (not Preview or Development). Never log it or commit it.
 
 **Tests:** `npm install && npm test` (needs Node 22.18 or later, which can load `middleware.ts`).
 
 **Switch day order:**
 
-1. Set `PUBLIC_EDGE_SECRET` in Vercel (Production). Set the same value on the app side (`pulumi config set --secret aagman-app:publicEdgeSecret ...`).
+1. Set `EDGE_ZONE_SECRET` in Vercel (Production). Set the same value on the app side (`pulumi config set --secret aagman-app:publicEdgeSecret ...`).
 2. Merge this change and let Vercel deploy production.
 3. Check www:
    - `/stock/reliance`, a `/fund/<slug>` page, `/stock-screener`, `/how-we-compute`, `/chart` and the sitemap files render from the app.
