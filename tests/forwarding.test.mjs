@@ -7,7 +7,7 @@
 //    Matching uses @vercel/routing-utils, the package Vercel uses to turn vercel.json
 //    into routes, so the regexes are the real ones.
 //  - middleware.ts: runs on the same paths only, and sets the edge-secret header only
-//    when PUBLIC_EDGE_SECRET is set (and well-formed), the visitor-IP header from the
+//    when EDGE_ZONE_SECRET is set (and well-formed), the visitor-IP header from the
 //    real client address, and never passes through a client's own copy of either.
 //  - robots.txt: unchanged lines kept, the three app sitemap files added.
 import assert from 'node:assert/strict';
@@ -210,12 +210,12 @@ eq(mw.VISITOR_IP_HEADER, 'x-aagman-visitor-ip', 'visitor header name matches the
 const TEST_SECRET = 'a'.repeat(32) + '0123456789abcdef0123456789abcdef';
 
 function run(url, headers, secret) {
-  if (secret === undefined) delete process.env.PUBLIC_EDGE_SECRET;
-  else process.env.PUBLIC_EDGE_SECRET = secret;
+  if (secret === undefined) delete process.env.EDGE_ZONE_SECRET;
+  else process.env.EDGE_ZONE_SECRET = secret;
   try {
     return middleware(new Request(url, { headers }));
   } finally {
-    delete process.env.PUBLIC_EDGE_SECRET;
+    delete process.env.EDGE_ZONE_SECRET;
   }
 }
 // What Vercel will send upstream: the override list names the final request
@@ -235,7 +235,7 @@ const forged = { ...visitor, 'x-aagman-edge-secret': 'forged-by-client', 'x-aagm
   const res = run('https://www.aagman.ai/stock/reliance?tab=1', forged, TEST_SECRET);
   eq(res.headers.get('x-middleware-next'), '1', 'continues to the vercel.json rewrite');
   const up = upstream(res);
-  eq(up?.['x-aagman-edge-secret'], TEST_SECRET, 'secret header = PUBLIC_EDGE_SECRET (client copy overwritten)');
+  eq(up?.['x-aagman-edge-secret'], TEST_SECRET, 'secret header = EDGE_ZONE_SECRET (client copy overwritten)');
   eq(up?.['x-aagman-visitor-ip'], '203.0.113.9', 'visitor header = real client address (client copy overwritten)');
   eq(up?.['user-agent'], 'test', 'other request headers pass through');
   ok(![...res.headers.keys()].some((k) => !k.startsWith('x-middleware-')), 'no header is added to the visitor response');
@@ -249,15 +249,22 @@ for (const p of WITH_HEADERS) {
 // Without the env var: forwarded without the secret, and a client's copy is dropped.
 {
   const up = upstream(run('https://www.aagman.ai/stock/reliance', forged, undefined));
-  ok(up !== null, 'still forwards when PUBLIC_EDGE_SECRET is unset');
-  ok(!('x-aagman-edge-secret' in (up ?? {})), 'no secret header when PUBLIC_EDGE_SECRET is unset (client copy dropped)');
-  eq(up?.['x-aagman-visitor-ip'], '203.0.113.9', 'visitor header still set when PUBLIC_EDGE_SECRET is unset');
+  ok(up !== null, 'still forwards when EDGE_ZONE_SECRET is unset');
+  ok(!('x-aagman-edge-secret' in (up ?? {})), 'no secret header when EDGE_ZONE_SECRET is unset (client copy dropped)');
+  eq(up?.['x-aagman-visitor-ip'], '203.0.113.9', 'visitor header still set when EDGE_ZONE_SECRET is unset');
+}
+// The old name (PUBLIC_EDGE_SECRET, renamed with the app) is not read: no fallback.
+{
+  process.env.PUBLIC_EDGE_SECRET = TEST_SECRET;
+  let up;
+  try { up = upstream(run('https://www.aagman.ai/stock/reliance', forged, undefined)); } finally { delete process.env.PUBLIC_EDGE_SECRET; }
+  ok(up !== null && !('x-aagman-edge-secret' in (up ?? {})), 'old name PUBLIC_EDGE_SECRET alone sends no secret header');
 }
 // Empty or malformed env var: treated as unset (never throws, never sends it).
 for (const bad of ['', '   ', 'short', `${TEST_SECRET}\n`.replace('\n', ' x'), `${TEST_SECRET}!`]) {
   let up = {};
-  try { up = upstream(run('https://www.aagman.ai/fund/x', forged, bad)); } catch (e) { ok(false, `malformed PUBLIC_EDGE_SECRET does not throw (${e.message})`); }
-  ok(up !== null && !('x-aagman-edge-secret' in (up ?? {})), `malformed PUBLIC_EDGE_SECRET (length ${bad.length}) is not sent`);
+  try { up = upstream(run('https://www.aagman.ai/fund/x', forged, bad)); } catch (e) { ok(false, `malformed EDGE_ZONE_SECRET does not throw (${e.message})`); }
+  ok(up !== null && !('x-aagman-edge-secret' in (up ?? {})), `malformed EDGE_ZONE_SECRET (length ${bad.length}) is not sent`);
 }
 // Surrounding whitespace from a paste is trimmed.
 eq(upstream(run('https://www.aagman.ai/fund/x', visitor, ` ${TEST_SECRET}\n`))?.['x-aagman-edge-secret'], TEST_SECRET, 'secret is trimmed');

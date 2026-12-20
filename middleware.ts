@@ -9,7 +9,7 @@
  * before the rewrite, and sets two request headers for the app
  * (contract: deploy/docs/public-zone-edge.md and frontend/src/middleware.ts in the app repo):
  *
- *   x-aagman-edge-secret  = the PUBLIC_EDGE_SECRET env var (same value as the app's).
+ *   x-aagman-edge-secret  = the EDGE_ZONE_SECRET env var (same value as the app's).
  *                           Proves the request came through www, so the app does not
  *                           redirect it back to www and trusts the visitor address.
  *   x-aagman-visitor-ip   = the visitor's address as Vercel saw it (x-real-ip, via
@@ -17,7 +17,7 @@
  *                           their own rate-limit bucket on the app side.
  *
  * Any copy of either header sent by the visitor is dropped first: a client can never
- * choose its address or probe the secret through www. When PUBLIC_EDGE_SECRET is unset
+ * choose its address or probe the secret through www. When EDGE_ZONE_SECRET is unset
  * (or not a well-formed value), the request is forwarded without the secret header and
  * the app treats it as an ordinary visitor. Nothing is logged with the secret's value,
  * and no header is added to the response the visitor gets.
@@ -86,7 +86,7 @@ const VISITOR_IP_FORMAT = /^[0-9a-fA-F.:]{2,45}$/;
 
 /** The secret to send, or null when the env var is unset or malformed. */
 function edgeSecret(): string | null {
-  const value = (process.env.PUBLIC_EDGE_SECRET ?? '').trim();
+  const value = (process.env.EDGE_ZONE_SECRET ?? '').trim();
   return SECRET_FORMAT.test(value) ? value : null;
 }
 
@@ -102,9 +102,9 @@ export default function middleware(request: Request): Response {
   const secret = edgeSecret();
   if (secret) {
     headers.set(EDGE_SECRET_HEADER, secret);
-  } else if (process.env.PUBLIC_EDGE_SECRET && !warnedMalformed) {
+  } else if (process.env.EDGE_ZONE_SECRET && !warnedMalformed) {
     warnedMalformed = true;
-    console.error('[forwarding] error: PUBLIC_EDGE_SECRET is set but malformed; forwarding without it');
+    console.error('[forwarding] error: EDGE_ZONE_SECRET is set but malformed; forwarding without it');
   }
 
   const visitor = ipAddress(request);
