@@ -53,6 +53,22 @@
       "destination": "https://app.aagman.ai/news/:path*"
     },
     {
+      "source": "/stocks",
+      "destination": "https://app.aagman.ai/stocks"
+    },
+    {
+      "source": "/stocks/:path*",
+      "destination": "https://app.aagman.ai/stocks/:path*"
+    },
+    {
+      "source": "/mutual-funds",
+      "destination": "https://app.aagman.ai/mutual-funds"
+    },
+    {
+      "source": "/mutual-funds/:path*",
+      "destination": "https://app.aagman.ai/mutual-funds/:path*"
+    },
+    {
       "source": "/_next/:path*",
       "destination": "https://app.aagman.ai/_next/:path*"
     },

@@ -50,6 +50,10 @@ const FORWARDED = [
   '/chart/reliance',
   '/news',
   '/news/rbi-holds-rates',
+  '/stocks',
+  '/stocks/x',
+  '/mutual-funds',
+  '/mutual-funds/x',
   '/_next/static/x.js',
   '/_next/static/chunks/main-abc123.js',
   '/_next/static/css/app.css',
@@ -66,7 +70,7 @@ const FORWARDED = [
 // Look-alikes and app paths that must stay on the marketing site.
 const NOT_FORWARDED = [
   '/charts', '/charts/x', '/chartered', '/chart-of-accounts', '/chart.txt',
-  '/stocks', '/stockx', '/stock-screeners', '/stock-screener-x',
+  '/stockx', '/stockss', '/mutual-fundsx', '/mutual-fund', '/stock-screeners', '/stock-screener-x',
   '/funds', '/fund-x', '/fundamentals',
   '/newsletter', '/newsroom', '/news-x',
   '/how-we-compute-2', '/how-we-computed', '/how-we-grade',

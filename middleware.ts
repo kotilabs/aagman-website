@@ -51,6 +51,10 @@ export const config = {
     '/chart/:path*',
     '/news',
     '/news/:path*',
+    '/stocks',
+    '/stocks/:path*',
+    '/mutual-funds',
+    '/mutual-funds/:path*',
     '/sitemap-stocks.xml',
     '/sitemap-funds.xml',
     '/sitemap-screens.xml',
@@ -63,7 +67,7 @@ export const config = {
 };
 
 /** Whole-segment matches only: /chart and /chart/x, never /charts or /chartered. */
-const FORWARDED_ROOTS = ['/stock', '/fund', '/stock-screener', '/how-we-compute', '/chart', '/news'];
+const FORWARDED_ROOTS = ['/stock', '/fund', '/stock-screener', '/how-we-compute', '/chart', '/news', '/stocks', '/mutual-funds'];
 const FORWARDED_FILES = [
   '/sitemap-stocks.xml',
   '/sitemap-funds.xml',
